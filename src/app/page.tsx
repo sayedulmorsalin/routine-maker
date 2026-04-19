@@ -1,154 +1,130 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
-import RoutineCard from '@/components/RoutineCard';
-import { Routine } from '@/types/routine';
+import { Plus, Settings } from 'lucide-react';
+import ClassTimetable from '@/components/ClassTimetable';
+import { ClassSchedule } from '@/types/routine';
+import { getUserClasses, deleteClass, updateClass } from '@/services/routineService';
 
 export default function Home() {
-  const [routines, setRoutines] = useState<Routine[]>([]);
+  const [classes, setClasses] = useState<ClassSchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Load classes on mount
   useEffect(() => {
-    // Dynamic import to avoid Firebase initialization on server
-    import('@/services/routineService').then(async (module) => {
+    const loadClasses = async () => {
       try {
-        const demoUserId = localStorage.getItem('userId') || 'demo-user-' + Date.now();
-        localStorage.setItem('userId', demoUserId);
-        const data = await module.getUserRoutines(demoUserId);
-        setRoutines(data);
+        setLoading(true);
+        // Use a dummy userId for now - in a real app, this would come from auth
+        const userId = 'default-user';
+        const userClasses = await getUserClasses(userId);
+        setClasses(userClasses);
         setError(null);
       } catch (err) {
-        console.error('Error loading routines:', err);
-        setError('Failed to load routines. Please check your Firebase configuration in .env.local');
+        console.error('Error loading classes:', err);
+        setError('Failed to load class schedule');
       } finally {
         setLoading(false);
       }
-    });
+    };
+
+    loadClasses();
   }, []);
 
-  const handleDelete = async (routineId: string) => {
-    if (!confirm('Are you sure you want to delete this routine?')) return;
+  const handleDelete = useCallback(async (classId: string) => {
+    if (!confirm('Are you sure you want to delete this class?')) return;
     try {
-      const { deleteRoutine } = await import('@/services/routineService');
-      await deleteRoutine(routineId);
-      setRoutines(routines.filter(r => r.id !== routineId));
+      await deleteClass(classId);
+      setClasses(classes.filter(c => c.id !== classId));
     } catch (err) {
-      console.error('Error deleting routine:', err);
-      alert('Failed to delete routine');
+      console.error('Error deleting class:', err);
+      alert('Failed to delete class');
     }
-  };
+  }, [classes]);
 
-  const handleToggle = async (routineId: string, active: boolean) => {
-    try {
-      const { updateRoutine } = await import('@/services/routineService');
-      await updateRoutine(routineId, { isActive: active });
-      setRoutines(routines.map(r => (r.id === routineId ? { ...r, isActive: active } : r)));
-    } catch (err) {
-      console.error('Error updating routine:', err);
-      alert('Failed to update routine');
-    }
-  };
-
-  const categorizedRoutines = routines.reduce((acc, routine) => {
-    const cat = routine.category || 'Uncategorized';
-    if (!acc[cat]) acc[cat] = [];
-    acc[cat].push(routine);
-    return acc;
-  }, {} as Record<string, Routine[]>);
+  const handleEdit = useCallback(async (classSchedule: ClassSchedule) => {
+    // Navigate to edit page
+    window.location.href = `/classes/${classSchedule.id}/edit`;
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Routine Maker</h1>
-              <p className="text-gray-600 text-sm mt-1">Build and track your daily, weekly, and monthly routines</p>
+              <h1 className="text-3xl font-bold text-gray-900">Class Schedule</h1>
+              <p className="text-gray-600 text-sm mt-1">Manage classes across all classrooms, teachers, and sections</p>
             </div>
-            <Link
-              href="/routines/new"
-              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition"
-            >
-              <Plus size={20} />
-              <span className="hidden sm:inline">New Routine</span>
-            </Link>
+            <div className="flex gap-3">
+              <Link
+                href="/setup"
+                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition"
+              >
+                <Settings size={20} />
+                <span className="hidden sm:inline">Setup & Generate</span>
+              </Link>
+              <Link
+                href="/classes/new"
+                className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition"
+              >
+                <Plus size={20} />
+                <span className="hidden sm:inline">Add Class</span>
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
-            <p className="font-medium">⚠️ {error}</p>
-            <p className="text-sm mt-2">
-              Please add your Firebase configuration in <code className="bg-red-100 px-2 py-1 rounded">src/config/firebase.ts</code>
-            </p>
+          <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p className="font-medium text-yellow-800">⚠️ {error}</p>
           </div>
         )}
 
         {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+          <div className="bg-white rounded-lg p-8 text-center">
+            <div className="animate-pulse space-y-4">
+              <div className="h-10 bg-gray-200 rounded w-3/4 mx-auto"></div>
+              <div className="h-48 bg-gray-200 rounded"></div>
             </div>
-            <p className="mt-4 text-gray-600">Loading your routines...</p>
           </div>
-        ) : routines.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="text-6xl mb-4">📋</div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">No routines yet</h2>
-            <p className="text-gray-600 mb-6">Create your first routine to get started</p>
-            <Link
-              href="/routines/new"
-              className="inline-block bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition"
-            >
-              Create First Routine
-            </Link>
+        ) : classes.length === 0 ? (
+          <div className="bg-white rounded-lg p-12 text-center">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No classes yet</h3>
+            <p className="text-gray-600 mb-6">Create classes manually or use our Setup & Generate system to auto-create multiple routine versions</p>
+            <div className="flex gap-4 justify-center">
+              <Link
+                href="/setup"
+                className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition"
+              >
+                <Settings size={20} />
+                Setup & Generate Routines
+              </Link>
+              <Link
+                href="/classes/new"
+                className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition"
+              >
+                <Plus size={20} />
+                Create Class Manually
+              </Link>
+            </div>
           </div>
         ) : (
-          <div className="space-y-8">
-            {Object.entries(categorizedRoutines).map(([category, catRoutines]) => {
-              const activeRoutines = catRoutines.filter(r => r.isActive);
-              const inactiveRoutines = catRoutines.filter(r => !r.isActive);
-
-              return (
-                <div key={category}>
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">{category}</h2>
-
-                  {activeRoutines.length > 0 && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-                      {activeRoutines.map(routine => (
-                        <RoutineCard
-                          key={routine.id}
-                          routine={routine}
-                          onDelete={handleDelete}
-                          onToggle={handleToggle}
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {inactiveRoutines.length > 0 && (
-                    <div>
-                      <h3 className="text-sm font-medium text-gray-600 mb-2">Inactive</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {inactiveRoutines.map(routine => (
-                          <RoutineCard
-                            key={routine.id}
-                            routine={routine}
-                            onDelete={handleDelete}
-                            onToggle={handleToggle}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="bg-white rounded-lg overflow-hidden">
+            <div className="p-4 border-b border-gray-200">
+              <h2 className="font-semibold text-gray-900">
+                Weekly Schedule ({classes.length} classes)
+              </h2>
+            </div>
+            <ClassTimetable
+              classes={classes}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
           </div>
         )}
       </main>

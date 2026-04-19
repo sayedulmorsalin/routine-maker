@@ -140,7 +140,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
             onChange={handleInputChange}
             placeholder="e.g., Morning Routine"
             required
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           />
         </div>
 
@@ -154,7 +154,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
             onChange={handleInputChange}
             placeholder="Optional description"
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           />
         </div>
 
@@ -169,7 +169,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
               value={formData.category}
               onChange={handleInputChange}
               placeholder="e.g., Health"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
             />
           </div>
 
@@ -206,7 +206,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
             name="frequency"
             value={formData.frequency}
             onChange={handleInputChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           >
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
@@ -250,7 +250,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
               max="31"
               value={formData.dayOfMonth}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
             />
           </div>
         )}
@@ -267,7 +267,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
               min="1"
               value={formData.customDays}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
             />
           </div>
         )}
@@ -281,7 +281,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
             name="startDate"
             value={formData.startDate}
             onChange={handleInputChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           />
         </div>
       </div>
@@ -313,7 +313,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
               step="5"
               value={formData.reminderTime}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
             />
           </div>
         )}
@@ -331,7 +331,7 @@ export default function RoutineForm({ initialRoutine, onSubmit, isLoading }: Rou
               onChange={(e) => setNewTaskTitle(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && addTask()}
               placeholder="Add a new task..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
             />
             <button
               type="button"
@@ -394,14 +394,14 @@ function TaskEditForm({
         type="text"
         value={editData.title}
         onChange={(e) => setEditData({ ...editData, title: e.target.value })}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
         placeholder="Task title"
       />
 
       <textarea
         value={editData.description || ''}
         onChange={(e) => setEditData({ ...editData, description: e.target.value })}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
         placeholder="Task description"
         rows={2}
       />
@@ -411,7 +411,7 @@ function TaskEditForm({
           type="number"
           value={editData.duration || ''}
           onChange={(e) => setEditData({ ...editData, duration: e.target.value ? parseInt(e.target.value) : undefined })}
-          className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           placeholder="Duration (min)"
         />
       </div>
@@ -419,7 +419,7 @@ function TaskEditForm({
       <textarea
         value={editData.notes || ''}
         onChange={(e) => setEditData({ ...editData, notes: e.target.value })}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
         placeholder="Notes"
         rows={2}
       />

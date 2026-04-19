@@ -5,6 +5,7 @@ import { formatRoutineFrequency, getNextRoutineOccurrence } from '@/utils/routin
 import { format } from 'date-fns';
 import { Calendar, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
+import { memo } from 'react';
 
 interface RoutineCardProps {
   routine: Routine;
@@ -12,7 +13,7 @@ interface RoutineCardProps {
   onToggle?: (id: string, active: boolean) => void;
 }
 
-export default function RoutineCard({ routine, onDelete, onToggle }: RoutineCardProps) {
+const RoutineCard = memo(function RoutineCard({ routine, onDelete, onToggle }: RoutineCardProps) {
   const nextOccurrence = getNextRoutineOccurrence(routine);
   const completedTasks = routine.tasks.filter(t => t.completed).length;
   const totalTasks = routine.tasks.length;
@@ -110,4 +111,6 @@ export default function RoutineCard({ routine, onDelete, onToggle }: RoutineCard
       </div>
     </div>
   );
-}
+});
+
+export default RoutineCard;

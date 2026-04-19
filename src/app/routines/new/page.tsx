@@ -4,13 +4,30 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import RoutineForm from '@/components/RoutineForm';
+import TemplateSelect from '@/components/TemplateSelect';
 import { Routine } from '@/types/routine';
 import { createRoutine } from '@/services/routineService';
+import { createRoutineFromTemplate } from '@/utils/routineTemplates';
 
 export default function NewRoutinePage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+  const [initialRoutine, setInitialRoutine] = useState<Partial<Routine> | null>(null);
+
+  const handleTemplateSelect = (templateKey: string) => {
+    const userId = localStorage.getItem('userId') || 'demo-user-' + Date.now();
+    const routineFromTemplate = createRoutineFromTemplate(userId, templateKey);
+    if (routineFromTemplate) {
+      setInitialRoutine(routineFromTemplate);
+      setSelectedTemplate(templateKey);
+    }
+  };
+
+  const handleSkipTemplate = () => {
+    setSelectedTemplate('skip');
+  };
 
   const handleSubmit = async (routine: Routine) => {
     try {
@@ -36,8 +53,14 @@ export default function NewRoutinePage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Create New Routine</h1>
-              <p className="text-gray-600 text-sm mt-1">Build a flexible routine that works for you</p>
+              <h1 className="text-2xl font-bold text-gray-900">
+                {selectedTemplate && selectedTemplate !== 'skip' ? 'Customize Your Routine' : 'Create New Routine'}
+              </h1>
+              <p className="text-gray-600 text-sm mt-1">
+                {selectedTemplate && selectedTemplate !== 'skip'
+                  ? 'Edit the template to match your needs'
+                  : 'Build a flexible routine that works for you'}
+              </p>
             </div>
             <Link
               href="/"
@@ -56,7 +79,17 @@ export default function NewRoutinePage() {
           </div>
         )}
 
-        <RoutineForm onSubmit={handleSubmit} isLoading={isLoading} />
+        {!selectedTemplate ? (
+          <div className="bg-white rounded-lg shadow p-8">
+            <TemplateSelect onSelect={handleTemplateSelect} onSkip={handleSkipTemplate} />
+          </div>
+        ) : (
+          <RoutineForm
+            initialRoutine={initialRoutine as any}
+            onSubmit={handleSubmit}
+            isLoading={isLoading}
+          />
+        )}
       </main>
     </div>
   );

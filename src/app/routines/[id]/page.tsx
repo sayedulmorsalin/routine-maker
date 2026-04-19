@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { getRoutine, updateRoutineTask, logRoutineProgress } from '@/services/routineService';
-import { Routine, Task, RoutineProgress } from '@/types/routine';
+import { getRoutine, updateRoutineTask, logRoutineProgress, getGeneratedRoutine } from '@/services/routineService';
+import { Routine, Task, RoutineProgress, GeneratedRoutine } from '@/types/routine';
 import TaskList from '@/components/TaskList';
+import ClassTimetable from '@/components/ClassTimetable';
 import { calculateCompletionPercentage, getTotalDuration } from '@/utils/routineHelpers';
 import { format, addDays } from 'date-fns';
-import { Calendar, Clock, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, ArrowLeft, Edit2, Trash2 } from 'lucide-react';
 
 export default function RoutineDetailsPage() {
   const params = useParams();
@@ -16,6 +17,7 @@ export default function RoutineDetailsPage() {
   const routineId = params.id as string;
 
   const [routine, setRoutine] = useState<Routine | null>(null);
+  const [generatedRoutine, setGeneratedRoutine] = useState<GeneratedRoutine | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -27,15 +29,32 @@ export default function RoutineDetailsPage() {
   const loadRoutine = async () => {
     try {
       setLoading(true);
-      const data = await getRoutine(routineId);
-      setRoutine(data);
-      setError(null);
+      // Try to load as generated routine first
+      const generated = await getGeneratedRoutine(routineId);
+      if (generated) {
+        setGeneratedRoutine(generated);
+        setError(null);
+      } else {
+        // Fall back to old routine system
+        const data = await getRoutine(routineId);
+        setRoutine(data);
+        setError(null);
+      }
     } catch (err) {
       console.error('Error loading routine:', err);
       setError('Failed to load routine');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleEdit = (classSchedule: any) => {
+    window.location.href = `/classes/${classSchedule.id}/edit`;
+  };
+
+  const handleDelete = async (classId: string) => {
+    if (!confirm('Delete this class?')) return;
+    // Deletion logic would go here
   };
 
   const handleToggleTask = async (taskId: string, completed: boolean) => {
@@ -87,11 +106,73 @@ export default function RoutineDetailsPage() {
     );
   }
 
-  if (error || !routine) {
+  if (error || (!routine && !generatedRoutine)) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-600 mb-4">⚠️ {error || 'Routine not found'}</div>
+          <Link href="/" className="text-blue-600 hover:underline">
+            ← Back to home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Handle Generated Routine
+  if (generatedRoutine) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+        <div className="max-w-7xl mx-auto">
+          <Link
+            href="/routines"
+            className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            Back to Routines
+          </Link>
+
+          <div className="bg-white rounded-lg shadow-md overflow-hidden">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">{generatedRoutine.name}</h2>
+                  <p className="text-gray-600 text-sm mt-1">
+                    {generatedRoutine.classes?.length || 0} classes
+                  </p>
+                </div>
+                <Link
+                  href="/setup/generate"
+                  className="px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors"
+                >
+                  Generate More Versions
+                </Link>
+              </div>
+            </div>
+
+            {generatedRoutine.classes && generatedRoutine.classes.length > 0 ? (
+              <ClassTimetable
+                classes={generatedRoutine.classes}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            ) : (
+              <div className="p-8 text-center text-gray-600">
+                No classes in this routine
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Handle Old Routine
+  if (!routine) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-600 mb-4">⚠️ Routine not found</div>
           <Link href="/" className="text-blue-600 hover:underline">
             ← Back to home
           </Link>
